@@ -128,13 +128,25 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const week=ds=>{const d=new Date(ds+'T12:00:00'),a=new Date(d);a.setDate(d.getDate()-(d.getDay()+6)%7);const b=new Date(a);b.setDate(a.getDate()+5);return[iso(a),iso(b)]};
 const gid=g=>{g=g.trim().toUpperCase().replace(/\s+/g,'');if(/^\d{5,}$/.test(g))return g;for(const k in GROUPS)if(k.toUpperCase()==g)return GROUPS[k];return null};
 const mk=(d,bell,subj,room,type,teacher)=>({d,s:tmin(BELLS[bell][0]),e:tmin(BELLS[bell][1]),subj,type,teacher,room:normRoom(room),rawRoom:room});
+// ── чередование недель А/Б для снимков ──
+const WK0='2026-11-23',DAY=864e5; // WK0 — понедельник недели А
+const utc=ds=>{const[y,m,d]=ds.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const isoU=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+// чётная неделя от WK0 — А, нечётная — Б (floor работает и для дат раньше WK0)
+const getWeekType=ds=>Math.floor((utc(ds)-utc(WK0))/DAY/7)%2===0?'A':'B';
+// шаблон нужной недели из снимка, перенесённый на дни выбранной недели
+const snapWeek=(arr,ds)=>{if(!/^\d{4}-\d\d-\d\d$/.test(ds))return[];
+ const t0=utc(WK0)+(getWeekType(ds)=='A'?0:7*DAY),                       // начало шаблона
+       mon=utc(ds)-((new Date(utc(ds)).getUTCDay()+6)%7)*DAY;           // понедельник выбранной недели
+ return arr.filter(x=>{const k=(utc(x[0])-t0)/DAY;return k>=0&&k<7})
+   .map(x=>mk(isoU(mon+utc(x[0])-t0),x[1],x[2],x[3],x[4],x[5]))};
 function parseSched(j){const o=[];for(const L of j.result.lists)for(const row of L.rows)for(const c of row.cells)for(const l of c.lessons||[])if(BELLS[c.bell_number])o.push(mk(row.lesson_date,c.bell_number,l.subject_name,(l.rooms&&l.rooms[0]&&l.rooms[0].room_name)||'',(l.lesson_type||'').toLowerCase(),(l.teachers||[]).map(t=>t.teacher_name).filter(Boolean).join(', ')));return o}
 let ALL=[],live=false,note='';
 async function fetchSchedule(g,ds){live=false;note='';const id=gid(g);
  if(!id){note='нет номера группы — добавьте её в GROUPS или введите число ed_group_id';return[]}
  if(SCHEDULE_API&&/^\d+$/.test(id)){try{const[a,b]=week(ds),body=JSON.stringify({jsonrpc:'2.0',method:'ScheduleService.getSchedule',params:[`begin_date=${a}&end_date=${b}&ed_group_id=${id}&show_ceiltail=true&show_sunday=false`],id:1});const r=await fetch(SCHEDULE_API,{method:'POST',headers:{'content-type':'text/plain;charset=UTF-8'},body});live=true;return parseSched(await r.json())}catch(e){note='сайт вуза недоступен, показан снимок'}}
- if(id=='6895626')return SNAP.map(x=>mk(x[0],x[1],x[2],x[3],x[4],x[5]));
- if(id=='snap66')return SNAP66.map(x=>mk(x[0],x[1],x[2],x[3],x[4],x[5]));
+ if(id=='6895626')return snapWeek(SNAP,ds);
+ if(id=='snap66')return snapWeek(SNAP66,ds);
  note='для этой группы нет снимка, нужен прокси';return[]}
 const applyDay=()=>{LS=ALL.filter(l=>l.d==$('#dt').value).sort((a,b)=>a.s-b.s)};
 async function load(){const g=$('#g').value.trim();try{localStorage.setItem('grp',g)}catch(e){}ALL=await fetchSchedule(g,$('#dt').value);applyDay();$('#gs').textContent=(live?'Расписание edu.misis.ru':'Снимок расписания'+(ALL.length?(()=>{const d=ALL.map(l=>l.d).sort(),f=x=>x.slice(8)+'.'+x.slice(5,7);return' '+f(d[0])+'–'+f(d.at(-1))})():''))+' · '+g+' · пар в этот день: '+LS.length+(note?' · '+note:'')}
