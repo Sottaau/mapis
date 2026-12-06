@@ -78,11 +78,19 @@ button.z{width:44px;height:44px}
 #cs{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--hd);color:#fff;font-size:18px;padding:0}
 header .gear{margin-left:auto;width:44px;height:44px;padding:0;font-size:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);color:var(--hd)}
 header .ctl{display:none}header.set .ctl{display:flex!important;flex-wrap:wrap;position:absolute;left:8px;right:8px;top:100%;margin-top:4px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);z-index:8}
+/* чат: свёрнутое состояние, iOS safe-area, этажи в углу */
+#dock{bottom:0!important;padding:0 72px calc(8px + env(safe-area-inset-bottom,0px)) 0;box-sizing:border-box}#dock.co{padding-right:56px}#dock.co #rp{display:none!important}
+#sheet:empty{display:none}
+#chat{max-height:35vh;max-height:35dvh;min-height:0}#chat.min{display:none}#cl{max-height:none;flex:1 1 auto;min-height:0}#chat .cin,#chat .chs{flex:none}
+#cx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--hd);font-size:18px;padding:0}
+#cb{display:none;position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border:0;border-radius:50%;background:var(--hd);color:#fff;font-size:26px;line-height:1;padding:0;box-shadow:var(--sh);z-index:8;place-items:center}
+#stage nav{position:absolute;right:10px;top:114px;z-index:5;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;padding:0;background:transparent;border:0;overflow:visible}
+#stage nav button{display:block!important;order:0!important;flex:none!important;width:40px;height:40px;min-width:0;margin:0!important;padding:0!important;text-align:center;font-weight:700;font-size:16px}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"></head><body>
 <header id="hd"><span class="logo">МИСИС</span><b class="ttl">Навигатор корпуса Б</b>
 <button class="gear" data-a="set" title="Настройки" aria-label="Настройки">⚙</button><span class="ctl"><input id="g" list="grps" placeholder="Группа" value="ББИ-26-6-7"><datalist id="grps"><option value="ББИ-26-6-6"><option value="ББИ-26-6-7"></datalist><span class="dt-group"><input id="dt" type="date" title="Дата"><input id="tm" type="time" title="Текущее время (для демо)"></span><button data-a="load">Загрузить</button></span><button class="tg" data-a="hd" id="tg" title="Свернуть">▴</button><small id="gs"></small></header>
-<div id="stage"><div id="wrap"><div id="pan"><svg id="map"></svg><div id="lay"></div><svg id="top"></svg></div></div><div id="fade"></div><div class="cp" id="cp"><label><input type="checkbox" id="ar" checked>Авто-разворот</label></div><div class="zb"><button class="z" data-a="zi">+</button><button class="z" data-a="zo">−</button></div><div id="dock"><div id="sheet"></div><div id="rp" style="display:none"></div><div id="chat"><div id="cl"></div><div class="chs"><button data-a="hint" data-q="Куда поесть?">Куда поесть?</button><button data-a="hint" data-q="До следующей пары">До следующей пары</button><button data-a="hint" data-q="Где я?">Где я?</button></div><div class="cin"><input id="ci" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="Куда идём? Например: Б-529"><button id="cs" data-a="send" aria-label="Отправить">➤</button></div></div></div></div>
-<nav class="nof"><button data-a="out">Общий план</button><button data-f="1" data-a="fl">1 этаж</button><button data-f="2" data-a="fl">2 этаж</button><button data-f="3" data-a="fl">3 этаж</button><button data-f="4" data-a="fl">4 этаж</button><button data-f="5" data-a="fl">5 этаж</button></nav>
+<div id="stage"><div id="wrap"><div id="pan"><svg id="map"></svg><div id="lay"></div><svg id="top"></svg></div></div><div id="fade"></div><div class="cp" id="cp"><label><input type="checkbox" id="ar" checked>Авто-разворот</label></div><div class="zb"><button class="z" data-a="zi">+</button><button class="z" data-a="zo">−</button></div><div id="dock"><div id="sheet"></div><div id="rp" style="display:none"></div><div id="chat"><div id="cl"></div><div class="cin"><button id="cx" data-a="cmin" aria-label="Свернуть чат">▾</button><input id="ci" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="Куда идём? Например: Б-529"><button id="cs" data-a="send" aria-label="Отправить">➤</button></div><div class="chs"><button data-a="org" data-o="exit">От входа в Б</button><button data-a="org" data-o="st">От столовой</button><button data-a="org" data-o="dr">От Дринкита</button><button data-a="rst">Сброс</button><button data-a="hint" data-q="Куда поесть?">Куда поесть?</button><button data-a="hint" data-q="До следующей пары">До следующей пары</button><button data-a="hint" data-q="Где я?">Где я?</button></div></div></div><button id="cb" data-a="cmax" aria-label="Открыть чат">💬</button></div></div>
+<nav class="nof"><button data-a="out" title="Общий план" aria-label="Общий план">⌂</button><button data-f="1" data-a="fl" title="1 этаж">1</button><button data-f="2" data-a="fl" title="2 этаж">2</button><button data-f="3" data-a="fl" title="3 этаж">3</button><button data-f="4" data-a="fl" title="4 этаж">4</button><button data-f="5" data-a="fl" title="5 этаж">5</button></nav>
 <script>
 const $=s=>document.querySelector(s),svg=$('#map'),wrap=$('#wrap'),pan=$('#pan'),S=.12,SP=1.25,pad=n=>String(n).padStart(2,'0');
 const hm=m=>{m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)},tmin=s=>{const[a,b]=s.split(':');return+a*60+ +b},min=s=>Math.max(1,Math.round(s/60))+' мин';
@@ -289,7 +297,7 @@ const pair=()=>{const[a,b]=[...ptrs.values()];return{d:Math.hypot(a[0]-b[0],a[1]
 function startPin(){const p=pair(),r=stage.getBoundingClientRect(),ox=p.x-(r.left+r.width/2),oy=p.y-(r.top+r.height/2),k=wrap.offsetWidth/vb[2],[ux,uy]=s2v(ox/k,oy/k);
  pin={d:p.d,lg:p.g,acc:0,y:p.y,ox,oy,yaw,tilt,vb:vb.slice(),P:[vb[0]+vb[2]/2+ux,vb[1]+vb[3]/2+uy]}}
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('#dock,.zb,.cp')&&!ptrs.size)return; // первый палец на интерфейсе — не карта
+ if(e.target.closest('#dock,.zb,.cp,nav,#cb')&&!ptrs.size)return; // первый палец на интерфейсе — не карта
  if(ptrs.size>=2)return;
  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size==2){startPin();drag=null;moved=99;return}
@@ -370,10 +378,10 @@ function dst(v){const p=PL.find(x=>x.id==v);if(p)return{pl:p,kind:'food'};const 
 function build(o){o=o||{};const v=o.to!=null?o.to:$('#to').value,from=o.from!=null?o.from:$('#from').value,D=dst(v),pl=D.pl,K=D.kind,t0=T(),li=o.ls!=null?+o.ls:+(($('#ls')||{}).value||-1),cur=li>=0?LS[li]:null,
   nx=cur?LS[li+1]:LS.find(l=>l.s>t0),t1=cur?Math.max(t0,cur.e):t0;   // выходим после окончания выбранной пары
  const near=LS.some(l=>Math.abs(t1-l.e)<=10),peak=t1>=720&&t1<870,c=near?1.3:1,wait=4.5,que=peak?4:1,buy=K=='food'?wait+que+1:0,wx=WX(),
-  ow=K=='food'&&pl.w.length?(pl.t||plen(pl.w)/SP)*wx.f:0,oe=cur&&from=='exit'&&isOut(cur.room)?est(cur.room).x:0;   // oe: пара была в другом корпусе — путь до выхода из корпуса Б
+  ow=K=='food'&&pl.w.length?(pl.t||plen(pl.w)/SP)*wx.f:0,oe=cur&&from=='exit'&&isOut(cur.room)?est(cur.room).x:0,xo=o.xo||0;   // oe: пара была в другом корпусе — путь до выхода из корпуса Б
  let LA,sn,ex=0;   // LA — путь ТУДА; sn — узел, откуда идём дальше; ex — выход из точки (с)
- if(K=='food'){sn=nid(pl.in||'exit');const g=sp(nid(from),sn);LA={t:g.t*c,x:ow+oe,segs:g.segs};ex=ow}
- else{const g=legTo(nid(from),D.room),e=R[D.room]?{x:0,node:R[D.room].id}:est(D.room);LA={t:g.t*c,x:(g.x||0)+oe,segs:g.segs};sn=e.node;ex=e.x}
+ if(K=='food'){sn=nid(pl.in||'exit');const g=sp(nid(from),sn);LA={t:g.t*c,x:ow+oe+xo,segs:g.segs};ex=ow}
+ else{const g=legTo(nid(from),D.room),e=R[D.room]?{x:0,node:R[D.room].id}:est(D.room);LA={t:g.t*c,x:(g.x||0)+oe+xo,segs:g.segs};sn=e.node;ex=e.x}
  let LB={t:0,x:ex,segs:[]};   // LB — от точки до следующей аудитории
  if(nx){const g=legTo(sn,nx.room);LB={t:g.t*c,x:ex+(g.x||0)-(K=='ext'&&isOut(D.room)&&isOut(nx.room)?OUTB:0),segs:g.segs}}
  const svc=buy*60,rsv=(K=='food'?120:60)+.05*(LA.t+LA.x+LB.t+LB.x),tot=LA.t+LA.x+svc+LB.t+LB.x+rsv,   // туда + ожидание + до следующей + запас
@@ -386,13 +394,14 @@ function build(o){o=o||{};const v=o.to!=null?o.to:$('#to').value,from=o.from!=nu
  if(peak&&K=='food')why.push('Обеденное время: возможна очередь, на покупку заложено ещё 4 мин');
  if(fc>0)why.push(`Лестничных пролётов: ${fc}, на каждый заложено ${STAIR} с (с запасом)`);
  if(ow>0)why.push(`Уличная часть: около ${pl.m||Math.round(ow/wx.f*SP)} м в одну сторону, ≈ ${min(ow)}`);
+ if(xo)why.push(`Путь от Дринкита до выхода из корпуса Б ≈ ${min(xo)} (оценка, на карте не показан)`);
  if(oe)why.push(`Пара была в другом корпусе: до выхода из корпуса Б ≈ ${min(oe)} (оценка)`);
  let lv,col;if(!nx){lv='Нет ограничений';col='#F5F7FA;color:#0a1e64';why.unshift(cur?'Это последняя пара на сегодня':'На сегодня пар больше нет')}else if(slack<0){lv='Не успеете';col='#0a1e64'}else if(slack<3){lv='Высокая';col='#505569'}else if(slack<10){lv='Средняя';col='#D0D5DD;color:#0a1e64'}else{lv='Низкая';col='#F5F7FA;color:#0a1e64'}
  if(nx)why.unshift(slack<0?`Вы опоздаете примерно на ${Math.ceil(-slack)} мин`:`Запас до начала пары: ${Math.floor(slack)} мин`);
  rt={pl,kind:K,room:D.room,go:{segs:LA.segs,t:LA.t},back:{segs:LB.segs,t:LB.t},arr,backT:back,nx,cur,oe,lv,col,why:why.slice(0,9),from,gap,need:tot/60};
  rt.buy=buy;rt.parts=mkParts(rt);rt.part=null;sel=null;
  if(pl.w.length||![...LA.segs,...LB.segs].some(g=>g.pts.length>1)){scene='out';draw();vb=BB();setVB();fly(FULLO(),1100)}else{show('in',(LA.segs[0]||LB.segs[0]||{f:1}).f,null,false)}   // маршрут только внутри здания — сразу на плане этажа
- const ttl=`${oe?cur.rawRoom:from=='exit'?'От выхода':lab(from)} → ${pl.n}`;
+ const ttl=`${o.xl||(oe?cur.rawRoom:from=='exit'?'От выхода':lab(from))} → ${pl.n}`;
  sheet('');rpShow(`<button class="x" data-a="fold" id="fb">▾</button><h3>${ttl}</h3><div id="rb"><p>Вы будете на месте в <b>${hm(arr)}</b>${nx?`${K=='food'?' и вернётесь':', затем придёте'} к паре в <b>${hm(back)}</b> (начало в ${hm(nx.s)})`:''}.</p>${nx?`<p><b>${slack<0?'Не успеваете':'Успеваете'}</b>: перемена ${f1(gap)} мин, на путь ≈ ${f1(tot/60)} мин</p><p class="m">Следующая пара: ${nx.subj} — ауд. ${nx.rawRoom||lab(nx.room)}, в ${hm(nx.s)}</p><p class="m">Синий пунктир — путь до точки, серый — от неё до следующей аудитории</p>`:''}<p>Вероятность опоздания: <span class="badge" style="background:${col}">${lv}</span></p><details class="dt"><summary>Подробности расчёта</summary><ul>${rt.why.map(w=>`<li>${w}</li>`).join('')}</ul></details><details class="dt"><summary>Как дойти</summary><ol>${howTo(rt).map(x=>`<li>${x}</li>`).join('')}</ol></details></div><div id="pn"></div>`);$('#rp').classList.add('fold');$('#fb').textContent='▴';pnRender()}
 const viewSegs=()=>rt?(rt.part!=null?[rt.parts[rt.part]].filter(p=>p&&p.s).map(p=>({...p.s,c:p.d=='back'?'nx':'go'})):[...rt.go.segs.map(s=>({...s,c:'go'})),...rt.back.segs.map(s=>({...s,c:'nx'}))]):[];
 const segSVG=q=>{const p=q.pts,n=q.c=='nx';if(p.length>1)return (rt&&rt.part!=null?`<polyline class="hlp" points="${p.map(x=>x.join(',')).join(' ')}"/>`:'')+`<polyline class="path${n?' path2':''}" points="${p.map(x=>x.join(',')).join(' ')}"/>`+(n?'':`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="6" fill="var(--red)"/>`)+`<circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="6" fill="${n?'var(--g2)':'var(--hd)'}"/>`;return /S[12]$/.test((q.ids||[])[0]||'')?`<rect class="frm" x="${p[0][0]-17}" y="${p[0][1]-17}" width="34" height="34" rx="6"/>`:''};
@@ -437,20 +446,29 @@ function ask(q){q=(q||'').trim();if(!q)return;say(q,'u');const d=dflt(),t0=T();
   else say('Геопозиции внутри здания нет. Напишите, куда идти, и я построю путь от выхода','b');return}
  if(/следующ|к\s*паре|на\s*пару|до\s*пары/i.test(q)){const nx=LS.find(l=>l.s>t0);
   if(!nx){say('На сегодня пар больше нет','b');return}
-  say(`Строю маршрут до следующей пары: ${rawOf(nx.room)} в ${hm(nx.s)}`,'b');build({to:'r:'+nx.room,from:d.def,ls:d.di});return}
- for(const[id,rx]of FOODRX)if(rx.test(q)){say(`Строю маршрут до ${PL.find(p=>p.id==id).n.replace(/ \(.*\)/,'')}`,'b');quickRoute(id);return}
+  say(`Строю маршрут до следующей пары: ${rawOf(nx.room)} в ${hm(nx.s)}`,'b');go('r:'+nx.room);return}
+ for(const[id,rx]of FOODRX)if(rx.test(q)){say(`Строю маршрут до ${PL.find(p=>p.id==id).n.replace(/ \(.*\)/,'')}`,'b');go(id);return}
  let m=q.match(/(?:^|[^А-Яа-яЁёA-Za-z])([А-ЯЁA-Z])\s*-?\s*(\d{2,4})(?!\d)/i),r=null;
  if(m){const L=m[1].toUpperCase();r=normRoom((LATX[L]||L)+'-'+m[2])}
  else if(m=q.match(/(?:^|\D)(\d{3,4})(?!\d)/))r=normRoom('Б-'+m[1]);
- if(r){say(`Строю маршрут до ауд. ${lab(r)}`,'b');build({to:'r:'+r,from:d.def,ls:d.di});return}
- if(/поесть|поем|перекус|голод|кофе|еда|обед/i.test(q)){const id=nearFood();say(`Строю маршрут до ${PL.find(p=>p.id==id).n}`,'b');quickRoute(id);return}
- say('Не понял запрос','b')}
+ if(r){say(`Строю маршрут до ауд. ${lab(r)}`,'b');go('r:'+r);return}
+ if(/поесть|поем|перекус|голод|кофе|еда|обед/i.test(q)){const id=nearFood();say(`Строю маршрут до ${PL.find(p=>p.id==id).n}`,'b');go(id);return}
+ say('Не понял запрос','b');say('Этаж можно выбрать цифрами справа','b')}
 $('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const i=$('#ci');ask(i.value);i.value=''}});
+let org=null,lastTo=null;const ORG={exit:['exit','входа в корпус Б'],st:['Столовая','столовой'],dr:['exit','Дринкита']};
+function chatMin(m){$('#chat').classList.toggle('min',m);$('#cb').style.display=m?'grid':'none';$('#dock').classList.toggle('co',!m);if(!m)setTimeout(()=>{$('#cl').scrollTop=1e5},0)}
+function go(to){lastTo=to;const k=org&&ORG[org],d=dflt(k?k[0]:undefined),o={to,from:d.def,ls:d.di};
+ if(org=='dr'){const p=PL.find(x=>x.id=='dr');o.xo=p.t||plen(p.w)/SP;o.xl='От Дринкита'}
+ build(o);chatMin(true)}
+function setOrg(k){org=k;say('Старт: от '+ORG[k][1],'b');if(lastTo){say('Перестраиваю маршрут','b');go(lastTo)}else say('Куда идём?','b')}
+function resetAll(){org=null;lastTo=null;rt=null;const e=$('#rp');e.style.display='none';e.innerHTML='';sheet('');sel=null;show('out',0,null,true);say('Сброс. Напишите, куда идти','b');chatMin(false)}
+$('#stage').appendChild($('nav'));chatMin(false);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a=='hd'){hdToggle();return}
  if(a=='set'){$('#hd').classList.toggle('set');return}
  if(a=='send'){const i=$('#ci');ask(i.value);i.value='';return}
  if(a=='hint'){ask(b.dataset.q);return}
+ if(a=='cmin'){chatMin(true);return}if(a=='cmax'){chatMin(false);return}if(a=='org'){setOrg(b.dataset.o);return}if(a=='rst'){resetAll();return}
  if(a=='load')$('#hd').classList.remove('set');
  if(a=='close'){sel=null;sheet('');draw()}else if(a=='t3'){tilt3=!tilt3;b.classList.toggle('on',tilt3);view3d()}else if(a=='zi')zoom(.7);else if(a=='zo')zoom(1.4);
  else if(a=='out'){if(rt)rt.part=null;show('out',0,null,true);pnRender();sheet('')}else if(a=='fl'){sel=null;if(rt)rt.part=null;show('in',+b.dataset.f,null,true);pnRender();sheet('')}
