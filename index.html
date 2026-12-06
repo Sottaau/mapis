@@ -69,11 +69,20 @@ button.z{width:44px;height:44px}
 .rdp{stroke:var(--rd);stroke-width:5;stroke-linejoin:round}
 .wke{fill:none;stroke:#D9D3C2;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.wk{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .stz{fill:url(#sth);stroke:var(--hd);stroke-width:1.2}.pyr{fill:#CFE3F5;stroke:var(--hd);stroke-width:1.2}
+#chat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);width:100%;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:6px;-webkit-user-select:text;user-select:text}
+#cl{display:flex;flex-direction:column;gap:4px;max-height:16vh;overflow:auto}#cl:empty{display:none}
+#cl div{max-width:85%;padding:6px 10px;border-radius:14px;font-size:14px;line-height:1.3;word-break:break-word}
+#cl .u{align-self:flex-end;background:var(--hd);color:#fff;border-bottom-right-radius:4px}#cl .b{align-self:flex-start;background:#EAF0FF;color:var(--hd);border-bottom-left-radius:4px}
+#chat .chs{display:flex;gap:6px;overflow-x:auto}#chat .chs button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--hl);background:#fff;color:var(--hd);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+#chat .cin{display:flex;gap:6px}#ci{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line);border-radius:22px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none}
+#cs{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--hd);color:#fff;font-size:18px;padding:0}
+header .gear{margin-left:auto;width:44px;height:44px;padding:0;font-size:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);color:var(--hd)}
+header .ctl{display:none}header.set .ctl{display:flex!important;flex-wrap:wrap;position:absolute;left:8px;right:8px;top:100%;margin-top:4px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);z-index:8}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"></head><body>
 <header id="hd"><span class="logo">МИСИС</span><b class="ttl">Навигатор корпуса Б</b>
-<span class="ctl"><input id="g" list="grps" placeholder="Группа" value="ББИ-26-6-7"><datalist id="grps"><option value="ББИ-26-6-6"><option value="ББИ-26-6-7"></datalist><span class="dt-group"><input id="dt" type="date" title="Дата"><input id="tm" type="time" title="Текущее время (для демо)"></span><button data-a="load">Загрузить</button></span><button class="tg" data-a="hd" id="tg" title="Свернуть">▴</button><small id="gs"></small></header>
-<div id="stage"><div id="wrap"><div id="pan"><svg id="map"></svg><div id="lay"></div><svg id="top"></svg></div></div><div id="fade"></div><div class="cp" id="cp"><label><input type="checkbox" id="ar" checked>Авто-разворот</label></div><div class="zb"><button class="z" data-a="zi">+</button><button class="z" data-a="zo">−</button></div><div id="dock"><div id="sheet"></div><div id="rp" style="display:none"></div></div></div>
-<nav class="nof"><button data-a="out">Общий план</button><button data-f="1" data-a="fl">1 этаж</button><button data-f="2" data-a="fl">2 этаж</button><button data-f="3" data-a="fl">3 этаж</button><button data-f="4" data-a="fl">4 этаж</button><button data-f="5" data-a="fl">5 этаж</button><button class="rt" data-a="route">Построить маршрут</button></nav>
+<button class="gear" data-a="set" title="Настройки" aria-label="Настройки">⚙</button><span class="ctl"><input id="g" list="grps" placeholder="Группа" value="ББИ-26-6-7"><datalist id="grps"><option value="ББИ-26-6-6"><option value="ББИ-26-6-7"></datalist><span class="dt-group"><input id="dt" type="date" title="Дата"><input id="tm" type="time" title="Текущее время (для демо)"></span><button data-a="load">Загрузить</button></span><button class="tg" data-a="hd" id="tg" title="Свернуть">▴</button><small id="gs"></small></header>
+<div id="stage"><div id="wrap"><div id="pan"><svg id="map"></svg><div id="lay"></div><svg id="top"></svg></div></div><div id="fade"></div><div class="cp" id="cp"><label><input type="checkbox" id="ar" checked>Авто-разворот</label></div><div class="zb"><button class="z" data-a="zi">+</button><button class="z" data-a="zo">−</button></div><div id="dock"><div id="sheet"></div><div id="rp" style="display:none"></div><div id="chat"><div id="cl"></div><div class="chs"><button data-a="hint" data-q="Куда поесть?">Куда поесть?</button><button data-a="hint" data-q="До следующей пары">До следующей пары</button><button data-a="hint" data-q="Где я?">Где я?</button></div><div class="cin"><input id="ci" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="Куда идём? Например: Б-529"><button id="cs" data-a="send" aria-label="Отправить">➤</button></div></div></div></div>
+<nav class="nof"><button data-a="out">Общий план</button><button data-f="1" data-a="fl">1 этаж</button><button data-f="2" data-a="fl">2 этаж</button><button data-f="3" data-a="fl">3 этаж</button><button data-f="4" data-a="fl">4 этаж</button><button data-f="5" data-a="fl">5 этаж</button></nav>
 <script>
 const $=s=>document.querySelector(s),svg=$('#map'),wrap=$('#wrap'),pan=$('#pan'),S=.12,SP=1.25,pad=n=>String(n).padStart(2,'0');
 const hm=m=>{m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)},tmin=s=>{const[a,b]=s.split(':');return+a*60+ +b},min=s=>Math.max(1,Math.round(s/60))+' мин';
@@ -417,15 +426,39 @@ function howTo(r){const st=[],pl=r.pl,K=r.kind,from=r.from,nx=r.nx,g=r.go.segs,a
   if(nx){const ok=!!R[nx.room],bm=/^\d{3}/.test(nx.room),tf=ok?R[nx.room].f:bm?+nx.room[0]:null;if((K=='food'&&!pl.in)||(K=='ext'&&isOut(r.room)&&(ok||bm)))st.push('Вернитесь к корпусу Б тем же маршрутом.');if(tf&&tf!=cf)st.push(stairs(cf,tf));
    st.push(ok||bm?`Пройдите к аудитории ${nx.rawRoom||lab(nx.room)}.`:`Пройдите к аудитории ${nx.rawRoom||nx.room} (другой корпус, время в пути оценено).`)}
   return st}
+// ---- чат-бот ----
+const FOODRX=[['dr',/дринкит|drinkit/i],['pk',/правд/i],['dk',/дон\s*к[яеи]б|к[яеи]баб|донер/i],['st',/столов/i]],LATX={A:'А',B:'Б',K:'К',L:'Л',G:'Г'};
+function say(t,w){const l=$('#cl'),d=document.createElement('div');d.className=w;d.textContent=t;l.appendChild(d);while(l.children.length>6)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+const nearFood=()=>PL.filter(p=>p.w&&p.w.length).reduce((a,b)=>plen(b.w)<plen(a.w)?b:a).id;
+function ask(q){q=(q||'').trim();if(!q)return;say(q,'u');const d=dflt(),t0=T();
+ if(/где\s*я\b|где\s*нахожусь/i.test(q)){const c=LS.find(l=>l.s<=t0&&t0<l.e);
+  if(c){say(`По расписанию сейчас пара в ${rawOf(c.room)}: ${c.subj}`,'b');if(R[c.room]){sel=c.room;show('in',R[c.room].f,null,true)}}
+  else if(d.di>=0)say(`Геопозиции внутри здания нет. По расписанию последняя пара была в ${rawOf(LS[d.di].room)}`,'b');
+  else say('Геопозиции внутри здания нет. Напишите, куда идти, и я построю путь от выхода','b');return}
+ if(/следующ|к\s*паре|на\s*пару|до\s*пары/i.test(q)){const nx=LS.find(l=>l.s>t0);
+  if(!nx){say('На сегодня пар больше нет','b');return}
+  say(`Строю маршрут до следующей пары: ${rawOf(nx.room)} в ${hm(nx.s)}`,'b');build({to:'r:'+nx.room,from:d.def,ls:d.di});return}
+ for(const[id,rx]of FOODRX)if(rx.test(q)){say(`Строю маршрут до ${PL.find(p=>p.id==id).n.replace(/ \(.*\)/,'')}`,'b');quickRoute(id);return}
+ let m=q.match(/(?:^|[^А-Яа-яЁёA-Za-z])([А-ЯЁA-Z])\s*-?\s*(\d{2,4})(?!\d)/i),r=null;
+ if(m){const L=m[1].toUpperCase();r=normRoom((LATX[L]||L)+'-'+m[2])}
+ else if(m=q.match(/(?:^|\D)(\d{3,4})(?!\d)/))r=normRoom('Б-'+m[1]);
+ if(r){say(`Строю маршрут до ауд. ${lab(r)}`,'b');build({to:'r:'+r,from:d.def,ls:d.di});return}
+ if(/поесть|поем|перекус|голод|кофе|еда|обед/i.test(q)){const id=nearFood();say(`Строю маршрут до ${PL.find(p=>p.id==id).n}`,'b');quickRoute(id);return}
+ say('Не понял запрос','b')}
+$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const i=$('#ci');ask(i.value);i.value=''}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a=='hd'){hdToggle();return}
+ if(a=='set'){$('#hd').classList.toggle('set');return}
+ if(a=='send'){const i=$('#ci');ask(i.value);i.value='';return}
+ if(a=='hint'){ask(b.dataset.q);return}
+ if(a=='load')$('#hd').classList.remove('set');
  if(a=='close'){sel=null;sheet('');draw()}else if(a=='t3'){tilt3=!tilt3;b.classList.toggle('on',tilt3);view3d()}else if(a=='zi')zoom(.7);else if(a=='zo')zoom(1.4);
  else if(a=='out'){if(rt)rt.part=null;show('out',0,null,true);pnRender();sheet('')}else if(a=='fl'){sel=null;if(rt)rt.part=null;show('in',+b.dataset.f,null,true);pnRender();sheet('')}
  else if(a=='route')form();else if(a=='to')form(null,b.dataset.v);else if(a=='from'){form(b.dataset.v)}else if(a=='build')build();else if(a=='qr')quickRoute(b.dataset.v,b.dataset.f);else if(a=='step'){const k=+b.dataset.i;goPart(rt.part===k?null:k)}else if(a=='load'){load()}
  else if(a=='rpx'){rt=null;const e=$('#rp');e.style.display='none';e.innerHTML='';draw()}else if(a=='ov')goPart(null);else if(a=='pp')goPart(rt.part>0?rt.part-1:null);else if(a=='pnx')goPart(rt.part==null?0:Math.min(rt.part+1,rt.parts.length-1));else if(a=='fold'){b.textContent=$('#rp').classList.toggle('fold')?'▴':'▾'}});
 const d=new Date();$('#tm').value=pad(d.getHours())+':'+pad(d.getMinutes());$('#dt').value=iso(d);$('#dt').addEventListener('change',load);
 try{$('#g').value=localStorage.getItem('grp')||$('#g').value}catch(e){}
-$('#lay').innerHTML=Array.from({length:SL},(_,i)=>`<svg preserveAspectRatio="xMidYMid meet">${sliceHTML(i+1)}</svg>`).join('');load();show('out',1,null,false);requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('rdy')));setTimeout(()=>wrap.classList.add('rdy'),1500);sheet('<h3>Добро пожаловать</h3><p>Нажмите на <b>корпус Б</b>, чтобы открыть поэтажный план, или сразу постройте маршрут до Дринкита.</p>');
+$('#lay').innerHTML=Array.from({length:SL},(_,i)=>`<svg preserveAspectRatio="xMidYMid meet">${sliceHTML(i+1)}</svg>`).join('');load();show('out',1,null,false);requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('rdy')));setTimeout(()=>wrap.classList.add('rdy'),1500);say('Привет! Напишите, куда идти: «Б-529», «А-312» или «поесть».','b');
 addEventListener('resize',()=>{vb=scene=='out'?FULLO():FULLI();setVB()});
 function hdToggle(f){const h=$('#hd'),c=f==null?!h.classList.contains('col'):f;h.classList.toggle('col',c);$('#tg').textContent=c?'▾':'▴';$('#tg').title=c?'Показать панель':'Свернуть';try{localStorage.setItem('hdc',c?'1':'0')}catch(e){}requestAnimationFrame(()=>{setVB()})}
 try{if(localStorage.getItem('hdc')=='1')hdToggle(true)}catch(e){}
