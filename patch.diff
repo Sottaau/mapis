@@ -1,0 +1,185 @@
+--- orig.html	2026-12-06 14:28:34.894163938 +0000
++++ index.html	2026-12-06 14:36:30.252838946 +0000
+@@ -54,7 +54,22 @@
+ ul{margin:6px 0 0;padding-left:18px}li{margin:2px 0}
+ nav{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
+ nav button{padding:9px 12px;white-space:nowrap}nav.nof button[data-f]{display:none}nav button.on{background:var(--onbg);color:var(--ont);border-color:var(--onbg)}nav button.has{box-shadow:inset 0 -3px var(--hl)}nav button.rt{background:#fff;color:var(--hd);border-color:var(--hd);font-weight:700;margin-left:auto}
+-nav{flex-wrap:wrap;overflow:visible}nav button[data-f]{order:1;flex:1 1 15%;padding:9px 4px;text-align:center}nav button[data-a=out],nav button.rt{order:2;flex:1 1 40%;margin-left:0}nav{gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}nav button{padding:7px 10px}nav button[data-f]{padding:7px 2px}#wrap{opacity:0;transition:transform .5s ease,opacity .7s ease}#wrap.rdy{opacity:1
++nav{flex-wrap:wrap;overflow:visible}nav button[data-f]{order:1;flex:1 1 15%;padding:9px 4px;text-align:center}nav button[data-a=out],nav button.rt{order:2;flex:1 1 40%;margin-left:0}nav{gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}nav button{padding:7px 10px}nav button[data-f]{padding:7px 2px}#wrap{opacity:0;transition:transform .5s ease,opacity .7s ease}#wrap.rdy{opacity:1
++/* --- v11: кнопки 44×44, список шагов, подсветка шага, дорожки --- */
++.x,#rp .x,#sheet .x{float:right;width:44px;height:44px;min-width:44px;margin:-8px -8px 0 4px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1;color:var(--hd)}
++header .tg{width:44px!important;height:44px!important;line-height:42px!important;font-size:15px!important}
++button.z{width:44px;height:44px}
++#rp.fold{width:100%;max-width:420px}
++.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips button{min-height:44px;padding:8px 14px!important;font-weight:600}
++.stp{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow:auto}
++.stp li{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.3;cursor:pointer;background:#fff}
++.stp li.on{background:#EAF0FF;border-color:var(--hl);color:var(--hd)}
++.sum{margin:2px 0 0!important;font-size:13px}
++.hlp{fill:none;stroke:var(--hl);stroke-width:16;stroke-opacity:.22;stroke-linecap:round;stroke-linejoin:round}
++.rdp{stroke:var(--rd);stroke-width:5;stroke-linejoin:round}
++.wke{fill:none;stroke:#D9D3C2;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.wk{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
++.stz{fill:url(#sth);stroke:var(--hd);stroke-width:1.2}.pyr{fill:#CFE3F5;stroke:var(--hd);stroke-width:1.2}
++</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"></head><body>
+ <header id="hd"><span class="logo">МИСИС</span><b class="ttl">Навигатор корпуса Б</b>
+ <span class="ctl"><input id="g" list="grps" placeholder="Группа" value="ББИ-26-6-7"><datalist id="grps"><option value="ББИ-26-6-6"><option value="ББИ-26-6-7"></datalist><span class="dt-group"><input id="dt" type="date" title="Дата"><input id="tm" type="time" title="Текущее время (для демо)"></span><button data-a="load">Загрузить</button></span><butto
+ <div id="stage"><div id="wrap"><div id="pan"><svg id="map"></svg><div id="lay"></div><svg id="top"></svg></div></div><div id="fade"></div><div class="cp" id="cp"><label><input type="checkbox" id="ar" checked>Авто-разворот</label></div><div class="zb"><button class="z" data-a="zi">+</button><button class="z" data-a="zo">−</button></div><div id="dock"><div id="sheet"></div><div id="rp
+@@ -109,7 +124,7 @@
+ // Схема по скриншоту карты (пиксели ≈ 3,6 px/м): Дринкит у метро «Октябрьская», вход в корпус Б со стороны проспекта
+ const OX=655,OY=596,OS=1/2.4; // кадр карты = снимок 2ГИС (1148×941 px), ≈2,4 px на метр
+ const EXIT_LM='типографию';
+-const PL=[{id:'dr',n:'Дринкит',type:'Кофейня',hrs:'',note:'',steps:['Идите по проходу между корпусом К и зданием у метро «Октябрьская» — он выводит к Крымскому валу','Дринкит находится у метро «Октябрьская», вход со стороны Крымского вала.'],x:
++const PL=[{id:'dr',n:'Дринкит',type:'Кофейня',hrs:'',note:'',steps:['Идите по проходу между корпусом К и зданием у метро «Октябрьская» — он выводит к Крымскому валу','Дринкит находится у метро «Октябрьская», вход со стороны Крымского вала.'],x:
+ const plen=w=>{let s=0,p=[OX,OY];for(const q of w){s+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}return s*OS};
+ let LS=[],sel=null,scene='out',fl=1,rt=null,dir='go',vb=[0,0,1000,600];
+ // Расписание edu.misis.ru (JSON-RPC ScheduleService.getSchedule). SCHEDULE_API — адрес вашего прокси (Cloudflare Worker); пока пусто — берётся снимок недели 16–21.11.2026.
+@@ -182,61 +197,39 @@
+ const sliceHTML=i=>{const z=i*ST;let h='';for(const[d,c,H]of FOOT)if(H>=z)h+=`<path fill-rule="evenodd" d="${d}" class="${H<z+ST?'rf':'wl'} ${c}"${c=='b'?' data-b="1"':''}/>`;return `<g transform="${RG}">${h}</g>`};
+ // ===== C2. Ленинский пр. дальше от Корпуса Б (сдвиг на восток с плавным окном по Y) =====
+ const ROADSHIFT=26,RY0=380,RY1=820,RF=120;
+-(function(){const w=y=>{if(y<=RY0-RF||y>=RY1+RF)return 0;const t=y<RY0?(y-(RY0-RF))/RF:y>RY1?(RY1+RF-y)/RF:1;return ROADSHIFT*t*t*(3-2*t)};
+- const f=d=>d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>(+x>600&&+x<1000?Math.round(+x+w(+y)):x)+' '+y);
++(function(){const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},sx=x=>sm((x-740)/160)*sm((1180-x)/180); // плавный сдвиг по X и по Y — без разрывов на границах
++ const w=y=>{if(y<=RY0-RF||y>=RY1+RF)return 0;const t=y<RY0?(y-(RY0-RF))/RF:y>RY1?(RY1+RF-y)/RF:1;return ROADSHIFT*t*t*(3-2*t)};
++ const f=d=>d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>Math.round(+x+w(+y)*sx(+x))+' '+y);
+  MAPX.r=f(MAPX.r);MAPD.r=f(MAPD.r)})();
+ // ===== C3. 3D: Корпус Г (H=18) и здания ниже Б (H=12) переезжают из плоских крыш в FOOT =====
++const BLD=[["M649 1129 664 868 716 871 706 1035 695 1034 689 1132z","",18],["M502 1143 528 810 649 820 646 853 553 846 532 1104 518 1103 515 1144z","",14],["M655 865 660 823 828 845 814 950 756 942 764 880z","",14],["M608 1170 610 1134 766 1142 770 1062 796 1064 790 1179z","",12],["M531 1174 531 1115 605 1115 605 1174z","",8]]; // чистые контуры (Г=18, Л/А=14, левая поло�
+ (function(){const parts=d=>d.match(/M[^M]*/g)||[],
+  mid=p=>{const n=p.match(/-?\d+(?:\.\d+)?/g).map(Number);let a=1e9,b=1e9,c=-1e9,e=-1e9;for(let i=0;i+1<n.length;i+=2){a=Math.min(a,n[i]);c=Math.max(c,n[i]);b=Math.min(b,n[i+1]);e=Math.max(e,n[i+1])}return[(a+c)/2,(b+e)/2]};
++ const cx=document.createElement('canvas').getContext('2d'),NB=BLD.map(b=>new Path2D(b[0])),inNB=(x,y)=>NB.some(p=>cx.isPointInPath(p,x,y,'evenodd')||(cx.lineWidth=14,cx.isPointInStroke(p,x,y))),
++  mine=p=>{const n=p.match(/-?\d+(?:\.\d+)?/g).map(Number);let a=0,t=0;for(let i=0;i+1<n.length;i+=2){t++;if(inNB(n[i],n[i+1]))a++}return t>0&&a/t>=.5};
+  for(const q of[{r:[480,810,790,1165],H:18},{r:[380,810,1190,1480],H:12}]){const pick=[];
+-  for(const S of[MAPX,MAPD]){const keep=[];for(const p of parts(S.o)){const[x,y]=mid(p);(x>=q.r[0]&&x<=q.r[1]&&y>=q.r[2]&&y<=q.r[3]?pick:keep).push(p)}S.o=keep.join('')}
+-  if(pick.length)FOOT.push([pick.join(''),'',q.H])}})();
+-// ===== C4. Обход зданий: A* по сетке 6 ед. =====
+-let _bm=null;
+-function blockMask(){if(_bm)return _bm;
+- const G=6,x0=250,y0=50,nx=Math.ceil(1100/G),ny=Math.ceil(1500/G),m=new Uint8Array(nx*ny),c=document.createElement('canvas').getContext('2d'),
+-  P=[MAPX.o,MAPD.o,...FOOT.map(f=>f[0])].map(d=>new Path2D(d));
+- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+i*G+G/2,y=y0+j*G+G/2;for(const p of P)if(c.isPointInPath(p,x,y,'evenodd')){m[j*nx+i]=1;break}}
+- const d=m.slice();for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++)if(m[j*nx+i])d[j*nx+i-1]=d[j*nx+i+1]=d[(j-1)*nx+i]=d[(j+1)*nx+i]=1;
+- return _bm={G,x0,y0,nx,ny,m:d}}
+-function pathAround(q){
+- const{G,x0,y0,nx,ny,m}=blockMask(),R2=18*18,
+-  near=(x,y)=>q.some(p=>(p[0]-x)**2+(p[1]-y)**2<R2),
+-  ci=(x,y)=>{const i=Math.floor((x-x0)/G),j=Math.floor((y-y0)/G);return i<0||j<0||i>=nx||j>=ny?-1:j*nx+i},
+-  cc=k=>[x0+(k%nx)*G+G/2,y0+((k/nx)|0)*G+G/2],
+-  bl=(x,y)=>{const k=ci(x,y);return k>=0&&m[k]==1&&!near(x,y)},
+-  ok=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3);for(let k=0;k<=n;k++)if(bl(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))return false;return true};
+- function astar(a,b){
+-  const s=ci(a[0],a[1]),t=ci(b[0],b[1]);if(s<0||t<0)return null;
+-  const dist=new Float32Array(nx*ny).fill(1e9),prev=new Int32Array(nx*ny).fill(-1),hp=[],
+-   push=(f,k)=>{hp.push([f,k]);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}},
+-   pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let sm=i;if(l<hp.length&&hp[l][0]<hp[sm][0])sm=l;if(r<hp.length&&hp[r][0]<hp[sm][0])sm=r;if(sm==i)break;[hp[sm],hp[i]]=[hp[i],hp[sm]];i=sm}}return top},
+-   h=k=>{const p=cc(k);return Math.hypot(p[0]-b[0],p[1]-b[1])};
+-  dist[s]=0;push(h(s),s);let it=0;
+-  while(hp.length&&it++<80000){const k=pop()[1];if(k==t)break;const kx=k%nx,ky=(k/nx)|0;
+-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=kx+dx,Y=ky+dy;if(X<0||Y<0||X>=nx||Y>=ny)continue;
+-    const n=Y*nx+X,p=cc(n);if(bl(p[0],p[1]))continue;
+-    if(dx&&dy&&(bl(...cc(ky*nx+X))||bl(...cc(Y*nx+kx))))continue;   // не срезать углы
+-    const w=dist[k]+(dx&&dy?1.414:1)*G;if(w<dist[n]){dist[n]=w;prev[n]=k;push(w+h(n),n)}}}
+-  if(s!=t&&prev[t]<0)return null;
+-  const cs=[];for(let k=t;k!=-1;k=prev[k])cs.push(k);cs.reverse();
+-  const P=[a,...cs.slice(1,-1).map(cc),b],out=[a];let i=0;
+-  while(i<P.length-1){let j=P.length-1;while(j>i+1&&!ok(P[i],P[j]))j--;out.push(P[j]);i=j}
+-  return out}
+- const res=[q[0]];
+- for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];if(ok(a,b)){res.push(b);continue}const r=astar(a,b);if(r)res.push(...r.slice(1));else res.push(b)}
+- return res}
++  for(const S of[MAPX,MAPD]){const keep=[];for(const p of parts(S.o)){const[x,y]=mid(p);(x>=q.r[0]&&x<=q.r[1]&&y>=q.r[2]&&y<=q.r[3]?(mine(p)?[]:pick):keep).push(p)}S.o=keep.join('')}
++  if(pick.length)FOOT.push([pick.join(''),'',q.H])}
++ for(const b of BLD)FOOT.push(b)})();
++// ===== C4. Обход зданий: ручные waypoints (PL[].w) — без поиска пути, маршрут идёт ровно по нарисованным дорожкам =====
++const pathAround=q=>q;
+ function updZ(){const k=wrap.offsetWidth/vb[2];lastK=k;$('#lay').querySelectorAll('svg').forEach((e,i)=>e.style.transform=`translateZ(${(i+1)*ST*k}px)`);$('#top').style.transform=tiltOn?`translateZ(${(HM+1)*k}px)`:''}
+ function view3d(){const out=scene=='out',on=out&&tilt3;tiltOn=on;wrap.classList.toggle('in',!out);$('#lay').style.display=on?'':'none';$('#fade').style.display=on&&tilt>8?'block':'none';$('#cp').style.display=out?'flex':'none';$('#stage').style.background=out?'var(--ob)':'';wrap.style.transform=on?`rotateX(${tilt}deg) rotateZ(${yaw}deg)`:'none';if(out){updZ();relab();declutter()}}
+ const offs=(q,d)=>q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*d,p[1]+dx/l*d]}); // параллельный сдвиг линии
++const LAWN="M785 575 807 578 808 582 823 581 826 561 833 560 834 547 838 545 836 512 807 514 799 535 789 540 793 560 785 561zM796 1010 800 1014 799 1039 793 1044 783 1044 781 1057 798 1057 802 1077 815 1079 815 1091 807 1092 807 1125 803 1126 803 1140 810 1153 814 1154 815 1168 805 1169 803 1174 822 1176 818 1172 818 1157 822 1151 814 1148 814 1133 822 1131 818 1089 826 1088 825 1030 820 1013 799
++const extraGround=()=>`<path class="lawn" fill-rule="evenodd" d="${LAWN}"/>`+WALK.map(w=>{const p=w.map(q=>q.join(',')).join(' ');return `<polyline class="wke" points="${p}"/><polyline class="wk" points="${p}"/>`}).join(''),
++ stairsSVG=()=>`<defs><pattern id="sth" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><path d="M0 2H4" stroke="#0a1e64" stroke-width="1.2"/></pattern></defs>`+STZ.map(r=>`<rect class="stz" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')+`<rect class="pyr" x="${PYR[0]}" y="${PYR[1]}" width="${PYR[2]}" height="${PYR[3]}"/><path d="M
+ function drawOut(){
+  let h=`<rect x="-1500" y="-1500" width="4000" height="4000" fill="var(--ob)"/><g transform="${RG}">`;
+  h+=`<path fill="#95CEEC" fill-rule="evenodd" d="${MAPX.w}"/><path class="lawn" fill-rule="evenodd" d="${MAPX.g}"/><path class="rdp" fill-rule="evenodd" d="${MAPX.r}"/><path class="rf" fill-rule="evenodd" d="${MAPX.o}"/>`;
+  h+=`<path class="lawn" fill-rule="evenodd" d="${MAPD.g}"/><path fill="#95CEEC" d="${MAPD.w}"/><path class="rdp" fill-rule="evenodd" d="${MAPD.r}"/><path class="blk" fill-rule="evenodd" d="${MAPD.k}"/><path class="rf" fill-rule="evenodd" d="${MAPD.o}"/>`;
++ h+=extraGround();
+  for(const[d,c]of FOOT)h+=`<path fill-rule="evenodd" d="${d}" class="rf ${c}"${c=='b'?' data-b="1"':''}/>`;
++ h+=stairsSVG();
+  h+=`<rect x="648" y="592" width="14" height="6" fill="var(--hd)" pointer-events="none"/>`;
+  h+=fogSVG();h+=outsideSVG();
+   if(rt&&rt.pl.w.length){const q=rt._q||(rt._q=pathAround([[OX,OY],...rt.pl.w])),pa=rt.part==null?null:rt.parts[rt.part],pts=a=>a.map(p=>p.join(',')).join(' ');
++   if(pa&&pa.k=='out')h+=`<polyline class="hlp" points="${pts(pa.d=='back'?offs(q,7):q)}"/>`;
+    if(rt.nx&&(!pa||pa.k=='out'&&pa.d=='back'))h+=`<polyline class="path path2" points="${pts(offs(q,7))}"/>`;   // серый: от точки к следующей паре
+    if(!pa||pa.d=='go')h+=`<polyline class="path" points="${pts(q)}"/>`}                                          // синий: до точки
+  return h+'</g>'}
+@@ -256,7 +249,7 @@
+   placed.push(r)}
+  relab()}
+ function topSVG(){const e=R2(712,257),b=R2(700,664);
+- let h=stl(389,291,-9,'КРЫМСКИЙ ВАЛ')+stl(905,550,-85,'ЛЕНИНСКИЙ ПРОСПЕКТ')+bb(b[0],b[1],'',`<text class="lbl hl" x="0" y="0">Корпус Б</text><text class="sm hl" x="0" y="20">нажмите, чтобы открыть</text>`)+poi(...R2(505,345),'Корпус К')+poi(...R2(618,640),'МИСИС')+poi(...R2(712,1031),'Горный институт')+metro(...R2(722
++ let h=stl(389,291,-9,'КРЫМСКИЙ ВАЛ')+stl(905,550,-85,'ЛЕНИНСКИЙ ПРОСПЕКТ')+bb(b[0],b[1],'',`<text class="lbl hl" x="0" y="0">Корпус Б</text><text class="sm hl" x="0" y="20">нажмите, чтобы открыть</text>`)+poi(...R2(505,345),'Корпус К')+poi(...R2(618,640),'МИСИС')+poi(...R2(515,950),'Корпус Л')+poi(...R2(745,905),'Корпу
+  // точки питания кликабельны (data-pl): маркер ловит нажатия, подпись — нет
+  for(const p of PL)if(p.x!=null&&!p.in){const d=R2(p.x,p.y);h+=bb(d[0],d[1],`<circle r="24" fill="transparent"/><circle r="12" fill="var(--hd)" stroke="#fff" stroke-width="3"/><text y="1" fill="#fff" text-anchor="middle" dominant-baseline="middle" font-size="12">☕</text>`,`<text class="lbl hl" y="30">${p.n}</text>`,`data-pl="${p.id}" style="cursor:pointer;pointer-events:auto"`)}
+   return h}
+@@ -328,14 +321,14 @@
+  sheet(`<h3>${p.n}</h3><p class="m">${p.type||'Тип не указан'}</p><p><b>Часы работы:</b> ${p.hrs||D}</p><p><b>Как добраться:</b> ${way}</p><p><b>Примечание:</b> ${p.note||D}</p><div class="bt"><button class="p" data-a="to" data-v="${p.id}">Маршрут сюда</button></div>`)}
+ function showRoom(n){sel=n;fl=R[n].f;draw();const fp=PL.find(p=>p.in==n);if(fp){showFood(fp.id);return}const ls=LS.filter(l=>l.room==n),cur=ls.find(l=>l.s<=T()&&T()<l.e),nx=ls.find(l=>l.s>T());
+  sheet(`<h3>${/^\d/.test(n)?'Аудитория '+lab(n):n}</h3><p class="m">${R[n].f} этаж · корпус Б</p><p>${cur?`Сейчас: <b>${cur.subj}</b> (${cur.type}), ${cur.teacher||'преподаватель не указан'}, до ${hm(cur.e)}`:nx?`Свободна. Следующая пара вашей группы: <b>${nx.subj}</b> в ${hm(nx.s)}`:R[n].sv?'':'Пар вашей �
+-function form(from,to){const T0=T(),pick=f=>{for(let i=0;i<LS.length;i++)if(f(LS[i])&&(!from||LS[i].room==from))return i;return-1};
++function dflt(from){const T0=T(),pick=f=>{for(let i=0;i<LS.length;i++)if(f(LS[i])&&(!from||LS[i].room==from))return i;return-1};
+  let di=pick(l=>l.s<=T0&&T0<l.e);if(di<0)for(let i=LS.length-1;i>=0;i--)if(LS[i].e<=T0&&(!from||LS[i].room==from)){di=i;break}
+  if(di<0&&from)di=pick(l=>l.s>T0);
+- const def=from||(di>=0&&R[LS[di].room]&&!R[LS[di].room].sv?LS[di].room:'exit'),td=to||'dr',
+-  rooms=Object.values(R).filter(r=>!r.sv).sort((a,b)=>a.f-b.f||a.nm.localeCompare(b.nm)),
+-  ro=(r,pf,sl)=>`<option value="${pf}${r.nm}"${pf+r.nm==sl?' selected':''}>${r.f} эт. · ${lab(r.nm)}</option>`,
+-  ext=[...new Set(LS.map(l=>l.room).filter(r=>!R[r]))];
+- sheet(`<h3>Построить маршрут</h3><label class="m">После пары</label><select id="ls"><option value="-1">Не привязывать к паре</option>${LS.map((l,i)=>`<option value="${i}"${i==di?' selected':''}>${hm(l.s)}–${hm(l.e)} · ${l.subj.length>24?l.subj.slice(0,23)+'…':l.subj} · ${l.rawRoom||lab(l.room)}</option>`).join('')}</select><label class="m">Отк�
++ return{di,def:from||(di>=0&&R[LS[di].room]&&!R[LS[di].room].sv?LS[di].room:'exit')}}
++// быстрый маршрут: без формы, пара/«откуда»/погода подбираются автоматически
++function quickRoute(to,from){const d=dflt(from);build({to,from:d.def,ls:d.di})}
++function form(from,to){if(to){quickRoute(to,from);return}
++ sheet(`<h3>Куда идём?</h3><div class="chips">${PL.map(p=>`<button data-a="qr" data-v="${p.id}"${from?` data-f="${from}"`:''}>${p.in?'🍽':'☕'} ${p.n.replace(/ \(.*\)/,'')}</button>`).join('')}</div>`)}
+ // выбор пары подставляет её аудиторию в «Откуда»
+ document.addEventListener('change',e=>{if(e.target.id!='ls')return;const i=+e.target.value,f=$('#from');if(i>=0&&f){const r=LS[i].room;f.value=R[r]&&!R[r].sv?r:'exit'}});
+ const OUTB=180; // другой корпус: ≈3 мин на переход
+@@ -365,7 +358,7 @@
+ const rawOf=r=>(LS.find(l=>l.room==r)||{}).rawRoom||lab(r);   // название как в расписании
+ function dst(v){const p=PL.find(x=>x.id==v);if(p)return{pl:p,kind:'food'};const room=v.slice(2),ok=v[0]=='r'&&R[room];
+  return{kind:ok?'room':'ext',room,pl:{id:v,n:ok?'ауд. '+lab(room):/\d/.test(rawOf(room))?'ауд. '+rawOf(room):rawOf(room),w:[],in:ok?room:null,kind:ok?'room':'ext'}}}
+-function build(){const v=$('#to').value,from=$('#from').value,D=dst(v),pl=D.pl,K=D.kind,t0=T(),li=+(($('#ls')||{}).value||-1),cur=li>=0?LS[li]:null,
++function build(o){o=o||{};const v=o.to!=null?o.to:$('#to').value,from=o.from!=null?o.from:$('#from').value,D=dst(v),pl=D.pl,K=D.kind,t0=T(),li=o.ls!=null?+o.ls:+(($('#ls')||{}).value||-1),cur=li>=0?LS[li]:null,
+   nx=cur?LS[li+1]:LS.find(l=>l.s>t0),t1=cur?Math.max(t0,cur.e):t0;   // выходим после окончания выбранной пары
+  const near=LS.some(l=>Math.abs(t1-l.e)<=10),peak=t1>=720&&t1<870,c=near?1.3:1,wait=4.5,que=peak?4:1,buy=K=='food'?wait+que+1:0,wx=WX(),
+   ow=K=='food'&&pl.w.length?(pl.t||plen(pl.w)/SP)*wx.f:0,oe=cur&&from=='exit'&&isOut(cur.room)?est(cur.room).x:0;   // oe: пара была в другом корпусе — путь до выхода из корпуса Б
+@@ -391,13 +384,19 @@
+  rt.buy=buy;rt.parts=mkParts(rt);rt.part=null;sel=null;
+  if(pl.w.length||![...LA.segs,...LB.segs].some(g=>g.pts.length>1)){scene='out';draw();vb=BB();setVB();fly(FULLO(),1100)}else{show('in',(LA.segs[0]||LB.segs[0]||{f:1}).f,null,false)}   // маршрут только внутри здания — сразу на плане этажа
+  const ttl=`${oe?cur.rawRoom:from=='exit'?'От выхода':lab(from)} → ${pl.n}`;
+- sheet('');rpShow(`<button class="x" data-a="fold" id="fb">▾</button><h3>${ttl}</h3><div id="rb"><p>Вы будете на месте в <b>${hm(arr)}</b>${nx?`${K=='food'?' и вернётесь':', затем придёте'} к паре в <b>${hm(back)}</b> (начало в ${hm(nx.s)})`:''}.</p>${nx?`<p><b>${slack<0?'Не успеваете':'Успеваете'}</b>: перемена ${f1
++ sheet('');rpShow(`<button class="x" data-a="fold" id="fb">▾</button><h3>${ttl}</h3><div id="rb"><p>Вы будете на месте в <b>${hm(arr)}</b>${nx?`${K=='food'?' и вернётесь':', затем придёте'} к паре в <b>${hm(back)}</b> (начало в ${hm(nx.s)})`:''}.</p>${nx?`<p><b>${slack<0?'Не успеваете':'Успеваете'}</b>: перемена ${f1
+ const viewSegs=()=>rt?(rt.part!=null?[rt.parts[rt.part]].filter(p=>p&&p.s).map(p=>({...p.s,c:p.d=='back'?'nx':'go'})):[...rt.go.segs.map(s=>({...s,c:'go'})),...rt.back.segs.map(s=>({...s,c:'nx'}))]):[];
+-const segSVG=q=>{const p=q.pts,n=q.c=='nx';if(p.length>1)return `<polyline class="path${n?' path2':''}" points="${p.map(x=>x.join(',')).join(' ')}"/>`+(n?'':`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="6" fill="var(--red)"/>`)+`<circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="6" fill="${n?'var(--g2)':'var(--hd)'}"/>`;return /S[12]$/.test((q.ids||[])[0]||'')?`<rect class="frm" x="${p[0][0]-17}" y
++const segSVG=q=>{const p=q.pts,n=q.c=='nx';if(p.length>1)return (rt&&rt.part!=null?`<polyline class="hlp" points="${p.map(x=>x.join(',')).join(' ')}"/>`:'')+`<polyline class="path${n?' path2':''}" points="${p.map(x=>x.join(',')).join(' ')}"/>`+(n?'':`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="6" fill="var(--red)"/>`)+`<circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="6" fill="${n?'var(--g2)':'va
+ function mkParts(r){const P=[],pl=r.pl,seg=(d,segs)=>segs.forEach(s=>{if(s.pts.length>1)P.push({k:'in',d,s,f:s.f});else if(/S[12]$/.test((s.ids||[])[0]||''))P.push({k:'st',d,s,f:s.f})});
+   seg('go',r.go.segs);if(r.kind=='food'){if(pl.w.length)P.push({k:'out',d:'go'});P.push({k:'buy',d:'go',s:pl.in?r.go.segs.at(-1):null});if(pl.w.length)P.push({k:'out',d:'back'})}seg('back',r.back.segs);return P}
+ const plab=p=>p.k=='in'?`этаж ${p.f}: по коридору`:p.k=='st'?`этаж ${p.f}: лестница`:p.k=='out'?(p.d=='go'?'на улице: до '+rt.pl.n:'на улице: обратно к корпусу Б'):rt.pl.n+': заказ и ожидание';
+-function pnRender(){const e=$('#pn');if(!e||!rt)return;const P=rt.parts,i=rt.part;if(!P.length){e.innerHTML='';return}e.innerHTML=`<div class="pn"><button data-a="pp"${i==null?' disabled':''}>‹</button><span>${i==null?'Весь маршрут · частей: '+P.length:'Часть '+(i+1)+' из '+P.length+': '+plab(P[i])}</span><button data-a="pnx"${i!=null&&i>=P.length-1?' disabled':''}>›<
++function stepTxt(p,i,P){const pl=rt.pl;
++ if(p.k=='in')return `Этаж ${p.f}: пройдите по коридору`;
++ if(p.k=='st'){const q=P.slice(i+1).find(x=>x.f!=null&&x.f!==p.f);return q?`${q.f<p.f?'Спуститесь':'Поднимитесь'} по лестнице на ${q.f} этаж`:`Лестница, этаж ${p.f}`}
++ if(p.k=='out')return p.d=='go'?`Выйдите на улицу и идите до «${pl.n}» (≈ ${Math.round(plen(pl.w))} м)`:'Вернитесь к корпусу Б тем же путём';
++ return `${pl.n}: заказ и ожидание`}
++function pnRender(){const e=$('#pn');if(!e||!rt)return;const P=rt.parts,i=rt.part;if(!P.length){e.innerHTML='';return}
++ e.innerHTML=`<p class="m sum">На месте в <b>${hm(rt.arr)}</b>${rt.nx?` · к паре в <b>${hm(rt.backT)}</b> · риск: <b>${rt.lv}</b>`:''}</p><ol class="stp">${P.map((p,k)=>`<li data-a="step" data-i="${k}" class="${k===i?'on':''}"><b>Шаг ${k+1}.</b> ${stepTxt(p,k,P)}</li>`).join('')}</ol>${i==null?'':'<div class="bt"><button data-a="ov">Весь маршрут</button></div>'}`
+ function goPart(i){if(i==null){rt.part=null;scene='out';draw();vb=BB();setVB();if($('#ar').checked)setYaw(0);fly(FULLO());pnRender();return}
+  rt.part=i;const p=rt.parts[i],pl=rt.pl;$('#rp').classList.add('fold');const fb=$('#fb');if(fb)fb.textContent='▴';
+  if(p.k=='in'||p.k=='st'){show('in',p.f,null,false);fly(fit(p.s.pts,p.k=='st'?110:70))}
+@@ -422,7 +421,7 @@
+  if(a=='hd'){hdToggle();return}
+  if(a=='close'){sel=null;sheet('');draw()}else if(a=='t3'){tilt3=!tilt3;b.classList.toggle('on',tilt3);view3d()}else if(a=='zi')zoom(.7);else if(a=='zo')zoom(1.4);
+  else if(a=='out'){if(rt)rt.part=null;show('out',0,null,true);pnRender();sheet('')}else if(a=='fl'){sel=null;if(rt)rt.part=null;show('in',+b.dataset.f,null,true);pnRender();sheet('')}
+- else if(a=='route')form();else if(a=='to')form(null,b.dataset.v);else if(a=='from'){form(b.dataset.v)}else if(a=='build')build();else if(a=='load'){load()}
++ else if(a=='route')form();else if(a=='to')form(null,b.dataset.v);else if(a=='from'){form(b.dataset.v)}else if(a=='build')build();else if(a=='qr')quickRoute(b.dataset.v,b.dataset.f);else if(a=='step'){const k=+b.dataset.i;goPart(rt.part===k?null:k)}else if(a=='load'){load()}
+  else if(a=='rpx'){rt=null;const e=$('#rp');e.style.display='none';e.innerHTML='';draw()}else if(a=='ov')goPart(null);else if(a=='pp')goPart(rt.part>0?rt.part-1:null);else if(a=='pnx')goPart(rt.part==null?0:Math.min(rt.part+1,rt.parts.length-1));else if(a=='fold'){b.textContent=$('#rp').classList.toggle('fold')?'▴':'▾'}});
+ const d=new Date();$('#tm').value=pad(d.getHours())+':'+pad(d.getMinutes());$('#dt').value=iso(d);$('#dt').addEventListener('change',load);
+ try{$('#g').value=localStorage.getItem('grp')||$('#g').value}catch(e){}
