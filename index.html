@@ -435,40 +435,76 @@ function howTo(r){const st=[],pl=r.pl,K=r.kind,from=r.from,nx=r.nx,g=r.go.segs,a
   if(nx){const ok=!!R[nx.room],bm=/^\d{3}/.test(nx.room),tf=ok?R[nx.room].f:bm?+nx.room[0]:null;if((K=='food'&&!pl.in)||(K=='ext'&&isOut(r.room)&&(ok||bm)))st.push('Вернитесь к корпусу Б тем же маршрутом.');if(tf&&tf!=cf)st.push(stairs(cf,tf));
    st.push(ok||bm?`Пройдите к аудитории ${nx.rawRoom||lab(nx.room)}.`:`Пройдите к аудитории ${nx.rawRoom||nx.room} (другой корпус, время в пути оценено).`)}
   return st}
-// ---- чат-бот ----
-const FOODRX=[['dr',/дринкит|drinkit/i],['pk',/правд/i],['dk',/дон\s*к[яеи]б|к[яеи]баб|донер/i],['st',/столов/i]],LATX={A:'А',B:'Б',K:'К',L:'Л',G:'Г'};
-function say(t,w){const l=$('#cl'),d=document.createElement('div');d.className=w;d.textContent=t;l.appendChild(d);while(l.children.length>6)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+// ---- чат-бот: диалог с состоянием (цель → старт → маршрут) ----
+const FOODRX=[['dr',/дринкит|drinkit/ig],['pk',/правд\w*(?:\s+кофе)?/ig],['dk',/дон\s*к[яеи]б\w*|к[яеи]баб\w*|донер/ig],['st',/столов\w*/ig]],LATX={A:'А',B:'Б',K:'К',L:'Л',G:'Г'};
+function say(t,w){const l=$('#cl'),d=document.createElement('div');d.className=w;d.textContent=t;l.appendChild(d);while(l.children.length>8)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 const nearFood=()=>PL.filter(p=>p.w&&p.w.length).reduce((a,b)=>plen(b.w)<plen(a.w)?b:a).id;
-function ask(q){q=(q||'').trim();if(!q)return;say(q,'u');const d=dflt(),t0=T();
- if(/где\s*я\b|где\s*нахожусь/i.test(q)){const c=LS.find(l=>l.s<=t0&&t0<l.e);
+const DLG={to:null,from:null,wait:false,last:null};   // wait = ждём старт (цель уже понята)
+// 1) ищем в тексте сущности по порядку: аудитории, еда, «следующая пара», «вход»
+function scan(str){const c=[],add=(i,j,e)=>{if(!c.some(x=>i<x.j&&j>x.i))c.push({i,j,e})};
+ for(const m of str.matchAll(/(?:^|[^А-Яа-яЁёA-Za-z])([АБГКЛABKLG])\s*-?\s*(\d{2,4})(?!\d)/gi)){const L=m[1].toUpperCase();add(m.index,m.index+m[0].length,{k:'room',room:normRoom((LATX[L]||L)+'-'+m[2])})}
+ for(const m of str.matchAll(/(?:^|\D)(\d{3,4})(?!\d)/g))add(m.index,m.index+m[0].length,{k:'room',room:normRoom('Б-'+m[1])});
+ for(const[id,rx]of FOODRX)for(const m of str.matchAll(rx))add(m.index,m.index+m[0].length,{k:'food',id});
+ for(const m of str.matchAll(/поесть|поем|перекус\w*|голод\w*|кофе|еда|обед\w*/gi))add(m.index,m.index+m[0].length,{k:'gen'});
+ for(const m of str.matchAll(/следующ\w*|(?:^|\s)пар[еуы](?=\s|$)/gi))add(m.index,m.index+m[0].length,{k:'next'});
+ for(const m of str.matchAll(/вход\w*|выход\w*/gi))add(m.index,m.index+m[0].length,{k:'exit'});
+ return c.sort((a,b)=>a.i-b.i).map(x=>x.e)}
+// 2) предлоги: «от/из …» — старт, «до/к/в/на …» — финиш
+function split(q){const a=q.match(/(?:^|\s)(?:от|из)\s+/i),b=q.match(/(?:^|\s)(?:до|к|в|на)\s+/i),cut=(m,e)=>q.slice(m.index+m[0].length,e);
+ if(a&&b)return a.index<b.index?{f:cut(a,b.index),t:cut(b)}:{t:cut(b,a.index),f:cut(a)};
+ if(a)return{f:cut(a)};if(b)return{t:cut(b)};return{u:q}}
+// 3) сущность → старт / финиш
+function startOf(e){if(!e)return null;
+ if(e.k=='exit')return{fk:'exit',l:'входа'};
+ if(e.k=='food'&&e.id=='st')return{fk:'Столовая',l:'столовой'};
+ if(e.k=='food'&&e.id=='dr'){const p=PL.find(x=>x.id=='dr');return{fk:'exit',xo:p.t||plen(p.w)/SP,xl:'От Дринкита',l:'Дринкита',id:'dr'}}
+ if(e.k=='room'){const n=e.room;return R[n]?{fk:n,l:lab(n)}:{fk:'exit',xo:est(n).x,xl:'От ауд. '+lab(n),l:lab(n)}}
+ return null}
+function destOf(e){if(!e)return null;
+ if(e.k=='food')return{to:e.id,l:PL.find(p=>p.id==e.id).n.replace(/ \(.*\)/,'')};
+ if(e.k=='gen')return destOf({k:'food',id:nearFood()});
+ if(e.k=='room')return{to:'r:'+e.room,l:lab(e.room)};
+ if(e.k=='next'){const nx=LS.find(l=>l.s>T());return nx?{to:'r:'+nx.room,l:`следующей пары (${rawOf(nx.room)} в ${hm(nx.s)})`}:{none:1}}
+ return null}
+// 4) автомат: есть цель и старт → строим; нет старта → ждём
+function run(){const f=DLG.from,t=DLG.to;
+ if((f.id&&f.id==t.to)||'r:'+f.fk==t.to){say('Старт и финиш совпадают. Выберите другой старт','b');DLG.from=null;DLG.wait=true;return}
+ say(`Строю маршрут от ${f.l} до ${t.l}`,'b');
+ const d=dflt(f.fk),o={to:t.to,from:f.fk,ls:d.di};if(f.xo!=null){o.xo=f.xo;o.xl=f.xl}
+ DLG.last={to:t,from:f};DLG.to=DLG.from=null;DLG.wait=false;build(o);chatMin(true)}
+function proceed(){
+ if(DLG.to&&DLG.from)return run();
+ if(DLG.to){DLG.wait=true;say('Куда идем — понял. А откуда выходим? Выберите снизу или напишите.','b');return}
+ if(DLG.from)say(`Старт: от ${DLG.from.l}. Куда идём?`,'b')}
+function setStart(p){DLG.from=p;if(!DLG.to&&DLG.last&&rt)DLG.to=DLG.last.to;proceed()}   // маршрут уже на карте → пересобрать от нового старта
+function pick(o,label){say(label,'u');setStart(startOf(o=='exit'?{k:'exit'}:{k:'food',id:o}))}   // кнопки «От входа / столовой / Дринкита»
+function processUserInput(q){q=(q||'').trim();if(!q)return;say(q,'u');
+ if(/^(сброс|отмена|заново)/i.test(q)){resetAll();return}
+ if(/где\s*я\b|где\s*нахожусь/i.test(q)){const d=dflt(),t0=T(),c=LS.find(l=>l.s<=t0&&t0<l.e);
   if(c){say(`По расписанию сейчас пара в ${rawOf(c.room)}: ${c.subj}`,'b');if(R[c.room]){sel=c.room;show('in',R[c.room].f,null,true)}}
   else if(d.di>=0)say(`Геопозиции внутри здания нет. По расписанию последняя пара была в ${rawOf(LS[d.di].room)}`,'b');
-  else say('Геопозиции внутри здания нет. Напишите, куда идти, и я построю путь от выхода','b');return}
- if(/следующ|к\s*паре|на\s*пару|до\s*пары/i.test(q)){const nx=LS.find(l=>l.s>t0);
-  if(!nx){say('На сегодня пар больше нет','b');return}
-  say(`Строю маршрут до следующей пары: ${rawOf(nx.room)} в ${hm(nx.s)}`,'b');go('r:'+nx.room);return}
- for(const[id,rx]of FOODRX)if(rx.test(q)){say(`Строю маршрут до ${PL.find(p=>p.id==id).n.replace(/ \(.*\)/,'')}`,'b');go(id);return}
- let m=q.match(/(?:^|[^А-Яа-яЁёA-Za-z])([А-ЯЁA-Z])\s*-?\s*(\d{2,4})(?!\d)/i),r=null;
- if(m){const L=m[1].toUpperCase();r=normRoom((LATX[L]||L)+'-'+m[2])}
- else if(m=q.match(/(?:^|\D)(\d{3,4})(?!\d)/))r=normRoom('Б-'+m[1]);
- if(r){say(`Строю маршрут до ауд. ${lab(r)}`,'b');go('r:'+r);return}
- if(/поесть|поем|перекус|голод|кофе|еда|обед/i.test(q)){const id=nearFood();say(`Строю маршрут до ${PL.find(p=>p.id==id).n}`,'b');go(id);return}
- say('Не понял запрос','b');say('Этаж можно выбрать цифрами справа','b')}
-$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const i=$('#ci');ask(i.value);i.value=''}});
-let org=null,lastTo=null;const ORG={exit:['exit','входа в корпус Б'],st:['Столовая','столовой'],dr:['exit','Дринкита']};
+  else say('Геопозиции внутри здания нет. Напишите, куда идти','b');return}
+ const n=q.replace(/(вход\w*|выход\w*)\s+(?:в|из)\s+(?:корпус\w*\s+)?[бB](?![А-Яа-яЁёA-Za-z]|[\s-]*\d)/gi,'$1'),sp=split(n);let f=null,t=null;
+ if(sp.u!=null){const es=scan(sp.u);
+  if(es.length>=2){f=es[0];t=es[1]}
+  else if(es.length==1){if(DLG.wait&&startOf(es[0]))f=es[0];else t=es[0]}}   // одиночный ответ на «А откуда выходим?» — это старт
+ else{if(sp.f!=null)f=scan(sp.f)[0]||null;if(sp.t!=null)t=scan(sp.t)[0]||null}
+ const sf=startOf(f),dt=destOf(t);
+ if(dt&&dt.none){say('На сегодня пар больше нет','b');return}
+ if(!sf&&!dt){say('Не понял запрос','b');say('Этаж можно выбрать цифрами справа','b');return}
+ if(f&&!sf){say('Не понял, откуда выходим','b');return}
+ if(t&&!dt){say('Не понял, куда идём','b');return}
+ if(sf)DLG.from=sf;if(dt)DLG.to=dt;proceed()}
+$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const i=$('#ci');processUserInput(i.value);i.value=''}});
 function chatMin(m){$('#chat').classList.toggle('min',m);$('#cb').style.display=m?'grid':'none';$('#dock').classList.toggle('co',!m);if(!m)setTimeout(()=>{$('#cl').scrollTop=1e5},0)}
-function go(to){lastTo=to;const k=org&&ORG[org],d=dflt(k?k[0]:undefined),o={to,from:d.def,ls:d.di};
- if(org=='dr'){const p=PL.find(x=>x.id=='dr');o.xo=p.t||plen(p.w)/SP;o.xl='От Дринкита'}
- build(o);chatMin(true)}
-function setOrg(k){org=k;say('Старт: от '+ORG[k][1],'b');if(lastTo){say('Перестраиваю маршрут','b');go(lastTo)}else say('Куда идём?','b')}
-function resetAll(){org=null;lastTo=null;rt=null;const e=$('#rp');e.style.display='none';e.innerHTML='';sheet('');sel=null;show('out',0,null,true);say('Сброс. Напишите, куда идти','b');chatMin(false)}
+function resetAll(){DLG.to=DLG.from=DLG.last=null;DLG.wait=false;rt=null;const e=$('#rp');e.style.display='none';e.innerHTML='';sheet('');sel=null;show('out',0,null,true);say('Сброс. Напишите, куда идти','b');chatMin(false)}
 $('#stage').appendChild($('nav'));chatMin(false);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a=='hd'){hdToggle();return}
  if(a=='set'){$('#hd').classList.toggle('set');return}
- if(a=='send'){const i=$('#ci');ask(i.value);i.value='';return}
- if(a=='hint'){ask(b.dataset.q);return}
- if(a=='cmin'){chatMin(true);return}if(a=='cmax'){chatMin(false);return}if(a=='org'){setOrg(b.dataset.o);return}if(a=='rst'){resetAll();return}
+ if(a=='send'){const i=$('#ci');processUserInput(i.value);i.value='';return}
+ if(a=='hint'){processUserInput(b.dataset.q);return}
+ if(a=='cmin'){chatMin(true);return}if(a=='cmax'){chatMin(false);return}if(a=='org'){pick(b.dataset.o,b.textContent);return}if(a=='rst'){resetAll();return}
  if(a=='load')$('#hd').classList.remove('set');
  if(a=='close'){sel=null;sheet('');draw()}else if(a=='t3'){tilt3=!tilt3;b.classList.toggle('on',tilt3);view3d()}else if(a=='zi')zoom(.7);else if(a=='zo')zoom(1.4);
  else if(a=='out'){if(rt)rt.part=null;show('out',0,null,true);pnRender();sheet('')}else if(a=='fl'){sel=null;if(rt)rt.part=null;show('in',+b.dataset.f,null,true);pnRender();sheet('')}
